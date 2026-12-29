@@ -30,7 +30,9 @@ end
 
 -- The decision, pure and testable. Returns ROLL_NEED, ROLL_GREED,
 -- or nil for "do not roll".
--- state: { enabled, level, gain, upgradeGain, boe, canNeed, canGreed }
+-- state: { enabled, level, gain, upgradeGain, boe, canNeed, canGreed,
+--   greedNonUpgrades, boeGreed }. The two option flags default to true
+-- when nil, preserving the original behavior for old callers.
 function ns.decide(state)
 	if not state.enabled then
 		return nil
@@ -41,14 +43,46 @@ function ns.decide(state)
 	if state.gain == nil then
 		return nil
 	end
+	local greedNonUpgrades = state.greedNonUpgrades ~= false
+	local boeGreed = state.boeGreed ~= false
 	local upgrade = state.gain >= state.upgradeGain
 	if upgrade and not state.boe and state.canNeed then
 		return ROLL_NEED
 	end
-	if state.canGreed then
+	if state.boe then
+		if boeGreed and state.canGreed then
+			return ROLL_GREED
+		end
+		return nil
+	end
+	if upgrade then
+		if state.canGreed then
+			return ROLL_GREED
+		end
+		return nil
+	end
+	if greedNonUpgrades and state.canGreed then
 		return ROLL_GREED
 	end
 	return nil
+end
+
+-- Fill missing saved-variable fields with the shipped defaults.
+-- Existing installs keep what they picked; new installs get all on.
+local function ensureDefaults(db)
+	if db.enabled == nil then
+		db.enabled = true
+	end
+	if db.greedNonUpgrades == nil then
+		db.greedNonUpgrades = true
+	end
+	if db.boeGreed == nil then
+		db.boeGreed = true
+	end
+	if db.chat == nil then
+		db.chat = true
+	end
+	return db
 end
 
 local function isBoE(link, rollID)
@@ -118,12 +152,17 @@ local function onLootRoll(rollID)
 		boe = gain ~= nil and isBoE(link, rollID) or false,
 		canNeed = canNeed and true or false,
 		canGreed = canGreed and true or false,
+		greedNonUpgrades = db.greedNonUpgrades,
+		boeGreed = db.boeGreed,
 	})
 	if not roll then
 		return
 	end
 	pending[rollID] = roll
 	RollOnLoot(rollID, roll)
+	if db.chat == false then
+		return
+	end
 	if roll == ROLL_NEED then
 		say(GREEN .. "Need" .. RESET .. " " .. link
 			.. GRAY .. string.format(" (+%.1f)", gain) .. RESET)
@@ -161,14 +200,12 @@ frame:RegisterEvent("CONFIRM_LOOT_ROLL")
 frame:RegisterEvent("CANCEL_LOOT_ROLL")
 frame:SetScript("OnEvent", function(_, event, arg1, arg2)
 	if event == "ADDON_LOADED" and arg1 == "ForeverLevelingBiS-AutoRoll" then
-		ForeverLevelingBiSAutoRollDB = ForeverLevelingBiSAutoRollDB or {}
-		if ForeverLevelingBiSAutoRollDB.enabled == nil then
-			ForeverLevelingBiSAutoRollDB.enabled = true
-		end
+		ForeverLevelingBiSAutoRollDB = ensureDefaults(ForeverLevelingBiSAutoRollDB or {})
 	elseif event == "PLAYER_LOGIN" then
+		ForeverLevelingBiSAutoRollDB = ensureDefaults(ForeverLevelingBiSAutoRollDB or {})
 		if ForeverLevelingBiSAutoRollDB.enabled and UnitLevel("player") < MAX_LEVEL then
 			if ForeverLevelingBiS_API then
-				say("armed. " .. GRAY .. "/flroll to toggle" .. RESET)
+				say("armed. " .. GRAY .. "/flroll options" .. RESET)
 			else
 				say("waiting on Forever Leveling BiS, rolls are manual until it loads")
 			end
@@ -191,8 +228,77 @@ SlashCmdList["FOREVERLEVELINGBISAUTOROLL"] = function(msg)
 		setEnabled(false, true)
 	elseif msg == "" then
 		setEnabled(not ForeverLevelingBiSAutoRollDB.enabled, true)
+	elseif msg == "options" or msg == "config" or msg == "settings" then
+		if ns.openOptions then
+			ns.openOptions()
+		else
+			say("options need the Addon Options panel (Settings)")
+		end
 	else
-		say("usage: /flroll [on|off]")
+		say("usage: /flroll [on|off|options]")
+	end
+end
+
+-- Addon Options panel (Settings). Proxy settings read/write the
+-- account-wide table so /flroll and the panel never drift apart.
+local function registerOptions()
+	if not Settings or not Settings.RegisterVerticalLayoutCategory then
+		return
+	end
+	if not (EventUtil and EventUtil.ContinueOnAddOnLoaded) then
+		return
+	end
+	EventUtil.ContinueOnAddOnLoaded("ForeverLevelingBiS-AutoRoll", function()
+		ForeverLevelingBiSAutoRollDB = ensureDefaults(ForeverLevelingBiSAutoRollDB or {})
+		local category = Settings.RegisterVerticalLayoutCategory("ForeverLevelingBiS-AutoRoll")
+
+		local function addCheckbox(label, tooltip, varName, get, set)
+			local setting = Settings.RegisterProxySetting(category, varName,
+				Settings.VarType.Boolean, label, true, get, set)
+			Settings.CreateCheckbox(category, setting, tooltip)
+		end
+
+		addCheckbox("Enable auto-roll",
+			"Need upgrades and Greed other scored gear while leveling. Inert at 60.",
+			"FOREVERLEVELINGBISAUTOROLL_ENABLED",
+			function() return ForeverLevelingBiSAutoRollDB.enabled ~= false end,
+			function(value)
+				ForeverLevelingBiSAutoRollDB.enabled = value
+				play(value)
+			end)
+
+		addCheckbox("Greed non-upgrades",
+			"Greed scored gear that is not an upgrade. Turn off to leave it unrolled.",
+			"FOREVERLEVELINGBISAUTOROLL_GREED_NON_UPGRADES",
+			function() return ForeverLevelingBiSAutoRollDB.greedNonUpgrades ~= false end,
+			function(value) ForeverLevelingBiSAutoRollDB.greedNonUpgrades = value end)
+
+		addCheckbox("Greed Bind on Equip",
+			"Greed Bind on Equip / Bind on Use items at most. Turn off to leave them unrolled. Auto-Need never applies to them.",
+			"FOREVERLEVELINGBISAUTOROLL_BOE_GREED",
+			function() return ForeverLevelingBiSAutoRollDB.boeGreed ~= false end,
+			function(value) ForeverLevelingBiSAutoRollDB.boeGreed = value end)
+
+		addCheckbox("Chat messages",
+			"Print one chat line for every auto-roll.",
+			"FOREVERLEVELINGBISAUTOROLL_CHAT",
+			function() return ForeverLevelingBiSAutoRollDB.chat ~= false end,
+			function(value) ForeverLevelingBiSAutoRollDB.chat = value end)
+
+		Settings.RegisterAddOnCategory(category)
+		ns.optionsCategory = category
+	end)
+end
+registerOptions()
+
+function ns.openOptions()
+	local category = ns.optionsCategory
+	if category and Settings and Settings.OpenToCategory then
+		if category.GetID then
+			Settings.OpenToCategory(category:GetID())
+		else
+			Settings.OpenToCategory(category)
+		end
 	end
 end
 
@@ -206,7 +312,7 @@ function ForeverLevelingBiSAutoRoll_CompartmentEnter(_, button)
 	GameTooltip:SetText(GOLD .. "ForeverLevelingBiS-AutoRoll" .. RESET)
 	GameTooltip:AddLine("Need on upgrades while leveling, Greed otherwise", 1, 1, 1)
 	local state = ForeverLevelingBiSAutoRollDB.enabled and "on" or "off"
-	GameTooltip:AddLine("Currently " .. state .. ". Click to toggle. /flroll", 0.6, 0.6, 0.6)
+	GameTooltip:AddLine("Currently " .. state .. ". Click to toggle. /flroll options for settings", 0.6, 0.6, 0.6)
 	GameTooltip:Show()
 end
 

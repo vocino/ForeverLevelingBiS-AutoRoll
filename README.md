@@ -11,19 +11,26 @@ it, go for it.
 
 - Upgrade for your main spec (gain at or above Forever Leveling
   BiS's own upgrade threshold): **Need**
-- Scored gear that is not an upgrade: **Greed**
-- Bind on equip: **Greed at most**, never auto-Need
+- Scored gear that is not an upgrade: **Greed** (turn off
+  *Greed non-upgrades* to leave it unrolled)
+- Bind on equip/use: **Greed at most**, never auto-Need (turn off
+  *Greed Bind on Equip* to leave BoE/BoU unrolled)
 - Non-gear (mounts, reagents, recipes): **untouched**, you roll
 - Level 60: **inert**. Leveling only, baked in, no setting
 - Forever Leveling BiS missing or item unscored: no roll, no error
 
 Every auto-roll prints one chat line with the item and, on Need,
-the gain, so you can audit it while you level.
+the gain, so you can audit it while you level (toggle with
+*Chat messages*).
 
 ## Use
 
-- `/flroll` toggles, `/flroll on` and `/flroll off` are explicit
-- Default on below 60, saved per character
+- Settings (Addon Options): *ForeverLevelingBiS-AutoRoll* —
+  Enable auto-roll, Greed non-upgrades, Greed Bind on Equip,
+  Chat messages. All on by default, saved account-wide
+- `/flroll` toggles, `/flroll on` and `/flroll off` are explicit,
+  `/flroll options` opens the settings panel
+- Default on below 60
 - Addon compartment click toggles too
 
 Requires Forever Leveling BiS installed for scoring. Without it,

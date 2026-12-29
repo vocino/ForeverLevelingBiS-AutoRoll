@@ -9,7 +9,7 @@ ForeverLevelingBiS API; it does not ship with that addon.
 
 - `ForeverLevelingBiS-AutoRoll/ForeverLevelingBiS-AutoRoll.toc`
   — addon manifest: title,
-  `SavedVariablesPerCharacter: ForeverLevelingBiSAutoRollDB`,
+  `SavedVariables: ForeverLevelingBiSAutoRollDB` (account-wide),
   `OptionalDeps: ForeverLevelingBiS`, addon-compartment functions.
   Bump `## Version` here on release.
 - `ForeverLevelingBiS-AutoRoll/ForeverLevelingBiS-AutoRoll.lua`
@@ -20,28 +20,35 @@ ForeverLevelingBiS API; it does not ship with that addon.
 
 ## Commands
 
-- `lua tests/run.lua` (from repo root) — 12 cases over `ns.decide`;
+- `lua tests/run.lua` (from repo root) — 20 cases over `ns.decide`;
   exit 0 only if all pass. Run after any change to the decision logic.
 
-## Behavior (baked in, no settings)
+## Behavior
 
-- Below level 60 only; inert at 60.
+- Below level 60 only; inert at 60 (baked in, no setting).
 - Upgrade for main spec (gain >= ForeverLevelingBiS `UPGRADE_GAIN`,
-  default 0.05): Need. Scored non-upgrade gear: Greed.
-- BoE/BoU: Greed at most, never auto-Need.
+  default 0.05): Need. Scored non-upgrade gear: Greed unless
+  *Greed non-upgrades* is off, then untouched.
+- BoE/BoU: Greed at most, never auto-Need; untouched when
+  *Greed Bind on Equip* is off.
 - Non-gear, unscored items, or missing/outdated
   `ForeverLevelingBiS_API` (needs `version >= 4` and `GetGain`):
   untouched, no roll, no error.
-- `/flroll` toggles (also `/flroll on|off` and the addon
-  compartment); default on below 60, saved per character.
-  Every auto-roll prints one chat line for auditing.
+- Options (Settings panel, all default on, saved account-wide):
+  Enable auto-roll, Greed non-upgrades, Greed Bind on Equip,
+  Chat messages. `/flroll` toggles (also `/flroll on|off`,
+  `/flroll options` opens the panel, and the addon compartment
+  toggles); default on below 60.
+  Every auto-roll prints one chat line for auditing unless
+  *Chat messages* is off.
 
 ## Conventions
 
 - Keep the roll decision pure and testable: `ns.decide(state)` in
   `ForeverLevelingBiS-AutoRoll.lua` takes
-  `{enabled, level, gain, upgradeGain, boe, canNeed, canGreed}` and
-  returns Need (1), Greed (2), or nil. New roll rules go there;
+  `{enabled, level, gain, upgradeGain, boe, canNeed, canGreed,
+  greedNonUpgrades, boeGreed}` (option flags default true when nil)
+  and returns Need (1), Greed (2), or nil. New roll rules go there;
   add a case to `tests/run.lua`.
 - WoW-only calls (events, `C_Item`, `C_TooltipInfo`, frames) stay
   outside `ns.decide`; the test harness stubs those globals.

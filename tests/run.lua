@@ -16,6 +16,7 @@ local decide = ns.decide
 local base = {
 	enabled = true, level = 30, gain = 1.0, upgradeGain = 0.05,
 	boe = false, canNeed = true, canGreed = true,
+	greedNonUpgrades = true, boeGreed = true,
 }
 local function with(patch)
 	local state = {}
@@ -39,6 +40,16 @@ local cases = {
 	{ "cannot Greed on upgrade Needs", with({ canGreed = false }), 1 },
 	{ "cannot roll at all does nothing",
 		with({ canNeed = false, canGreed = false }), nil },
+	{ "greed off leaves non-upgrades alone", with({ gain = 0.01, greedNonUpgrades = false }), nil },
+	{ "greed off still Needs upgrades", with({ greedNonUpgrades = false }), 1 },
+	{ "greed off still Greeds upgrades without Need", with({ canNeed = false, greedNonUpgrades = false }), 2 },
+	{ "BoE pass leaves BoE upgrades alone", with({ boe = true, boeGreed = false }), nil },
+	{ "BoE pass leaves BoE non-upgrades alone", with({ gain = 0.01, boe = true, boeGreed = false }), nil },
+	{ "BoE pass still Greeds non-BoE non-upgrades", with({ gain = 0.01, boeGreed = false }), 2 },
+	{ "missing flags default to old behavior on upgrades",
+		{ enabled = true, level = 30, gain = 1.0, upgradeGain = 0.05, boe = false, canNeed = true, canGreed = true }, 1 },
+	{ "missing flags default to old behavior off upgrades",
+		{ enabled = true, level = 30, gain = 0.01, upgradeGain = 0.05, boe = false, canNeed = true, canGreed = true }, 2 },
 }
 
 local failed = 0
