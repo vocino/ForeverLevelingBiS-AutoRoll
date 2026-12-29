@@ -9,8 +9,8 @@ function UnitLevel() return 30 end
 SlashCmdList = {}
 
 local ns = {}
-local chunk = assert(loadfile("FLBiSAutoRoll/FLBiSAutoRoll.lua"))
-chunk("FLBiSAutoRoll", ns)
+local chunk = assert(loadfile("ForeverLevelingBiS-AutoRoll/ForeverLevelingBiS-AutoRoll.lua"))
+chunk("ForeverLevelingBiS-AutoRoll", ns)
 
 local decide = ns.decide
 local base = {

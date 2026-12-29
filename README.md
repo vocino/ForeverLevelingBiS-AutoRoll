@@ -1,4 +1,4 @@
-# Forever Leveling BiS Auto Roll
+# ForeverLevelingBiS-AutoRoll
 
 Auto-rolls Need/Greed on loot while leveling in WoW Forever, using
 [Forever Leveling BiS](https://www.curseforge.com/wow/addons/forever-leveling-bis)
@@ -31,9 +31,11 @@ rolls stay manual.
 
 ## Install
 
-Copy the `FLBiSAutoRoll` folder into
+Copy the `ForeverLevelingBiS-AutoRoll` folder into
 `World of Warcraft\_forever_\Interface\AddOns`, or grab a release
-zip and unpack it there.
+zip and unpack it there. Remove the old `FLBiSAutoRoll` folder if
+you have it, so the two don't both load. The saved on/off toggle
+resets to on under the new name.
 
 ## Credits
 

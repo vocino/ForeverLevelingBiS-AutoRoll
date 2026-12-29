@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Forever Leveling BiS Auto Roll: one job, the roll.
+-- ForeverLevelingBiS-AutoRoll: one job, the roll.
 -- While leveling, Need on gear Forever Leveling BiS scores as an
 -- upgrade, Greed on scored gear that is not. Everything else is
 -- left alone. Inert at 60.
@@ -84,7 +84,7 @@ end
 local pending = {}
 
 local function onLootRoll(rollID)
-	local db = FLBiSAutoRollDB
+	local db = ForeverLevelingBiSAutoRollDB
 	if not db or not db.enabled then
 		return
 	end
@@ -142,7 +142,7 @@ local function onConfirmRoll(rollID, rollType)
 end
 
 local function setEnabled(on, announce)
-	FLBiSAutoRollDB.enabled = on
+	ForeverLevelingBiSAutoRollDB.enabled = on
 	play(on)
 	if announce then
 		if on then
@@ -160,13 +160,13 @@ frame:RegisterEvent("START_LOOT_ROLL")
 frame:RegisterEvent("CONFIRM_LOOT_ROLL")
 frame:RegisterEvent("CANCEL_LOOT_ROLL")
 frame:SetScript("OnEvent", function(_, event, arg1, arg2)
-	if event == "ADDON_LOADED" and arg1 == "FLBiSAutoRoll" then
-		FLBiSAutoRollDB = FLBiSAutoRollDB or {}
-		if FLBiSAutoRollDB.enabled == nil then
-			FLBiSAutoRollDB.enabled = true
+	if event == "ADDON_LOADED" and arg1 == "ForeverLevelingBiS-AutoRoll" then
+		ForeverLevelingBiSAutoRollDB = ForeverLevelingBiSAutoRollDB or {}
+		if ForeverLevelingBiSAutoRollDB.enabled == nil then
+			ForeverLevelingBiSAutoRollDB.enabled = true
 		end
 	elseif event == "PLAYER_LOGIN" then
-		if FLBiSAutoRollDB.enabled and UnitLevel("player") < MAX_LEVEL then
+		if ForeverLevelingBiSAutoRollDB.enabled and UnitLevel("player") < MAX_LEVEL then
 			if ForeverLevelingBiS_API then
 				say("armed. " .. GRAY .. "/flroll to toggle" .. RESET)
 			else
@@ -182,34 +182,34 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2)
 	end
 end)
 
-SLASH_FLBISAUTOROLL1 = "/flroll"
-SlashCmdList["FLBISAUTOROLL"] = function(msg)
+SLASH_FOREVERLEVELINGBISAUTOROLL1 = "/flroll"
+SlashCmdList["FOREVERLEVELINGBISAUTOROLL"] = function(msg)
 	msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
 	if msg == "on" then
 		setEnabled(true, true)
 	elseif msg == "off" then
 		setEnabled(false, true)
 	elseif msg == "" then
-		setEnabled(not FLBiSAutoRollDB.enabled, true)
+		setEnabled(not ForeverLevelingBiSAutoRollDB.enabled, true)
 	else
 		say("usage: /flroll [on|off]")
 	end
 end
 
 -- Addon compartment: click toggles, hover teaches.
-function FLBiSAutoRoll_CompartmentClick()
-	setEnabled(not FLBiSAutoRollDB.enabled, true)
+function ForeverLevelingBiSAutoRoll_CompartmentClick()
+	setEnabled(not ForeverLevelingBiSAutoRollDB.enabled, true)
 end
 
-function FLBiSAutoRoll_CompartmentEnter(_, button)
+function ForeverLevelingBiSAutoRoll_CompartmentEnter(_, button)
 	GameTooltip:SetOwner(button, "ANCHOR_LEFT")
-	GameTooltip:SetText(GOLD .. "Forever Leveling BiS Auto Roll" .. RESET)
+	GameTooltip:SetText(GOLD .. "ForeverLevelingBiS-AutoRoll" .. RESET)
 	GameTooltip:AddLine("Need on upgrades while leveling, Greed otherwise", 1, 1, 1)
-	local state = FLBiSAutoRollDB.enabled and "on" or "off"
+	local state = ForeverLevelingBiSAutoRollDB.enabled and "on" or "off"
 	GameTooltip:AddLine("Currently " .. state .. ". Click to toggle. /flroll", 0.6, 0.6, 0.6)
 	GameTooltip:Show()
 end
 
-function FLBiSAutoRoll_CompartmentLeave()
+function ForeverLevelingBiSAutoRoll_CompartmentLeave()
 	GameTooltip:Hide()
 end

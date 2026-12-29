@@ -1,17 +1,19 @@
 # AGENTS.md
 
 World of Warcraft Forever addon (Interface 16001, installs into
-`World of Warcraft\_forever_\Interface\AddOns`). "Forever Leveling
-BiS Auto Roll" auto-rolls loot while leveling using the
+`World of Warcraft\_forever_\Interface\AddOns`). "ForeverLevelingBiS-AutoRoll"
+auto-rolls loot while leveling using the
 ForeverLevelingBiS API; it does not ship with that addon.
 
 ## Layout
 
-- `FLBiSAutoRoll/FLBiSAutoRoll.toc` — addon manifest: title,
-  `SavedVariablesPerCharacter: FLBiSAutoRollDB`,
+- `ForeverLevelingBiS-AutoRoll/ForeverLevelingBiS-AutoRoll.toc`
+  — addon manifest: title,
+  `SavedVariablesPerCharacter: ForeverLevelingBiSAutoRollDB`,
   `OptionalDeps: ForeverLevelingBiS`, addon-compartment functions.
   Bump `## Version` here on release.
-- `FLBiSAutoRoll/FLBiSAutoRoll.lua` — the whole addon (single file).
+- `ForeverLevelingBiS-AutoRoll/ForeverLevelingBiS-AutoRoll.lua`
+  — the whole addon (single file).
 - `tests/run.lua` — stubbed-WoW-globals harness driving `ns.decide`.
 - `README.md` — user-facing behavior and install steps; keep it in
   sync with roll rules below.
@@ -37,7 +39,7 @@ ForeverLevelingBiS API; it does not ship with that addon.
 ## Conventions
 
 - Keep the roll decision pure and testable: `ns.decide(state)` in
-  `FLBiSAutoRoll.lua` takes
+  `ForeverLevelingBiS-AutoRoll.lua` takes
   `{enabled, level, gain, upgradeGain, boe, canNeed, canGreed}` and
   returns Need (1), Greed (2), or nil. New roll rules go there;
   add a case to `tests/run.lua`.
