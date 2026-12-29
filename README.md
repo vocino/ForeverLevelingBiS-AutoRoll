@@ -27,7 +27,7 @@ the gain, so you can audit it while you level (toggle with
 
 - Settings (Addon Options): *ForeverLevelingBiS-AutoRoll* —
   Enable auto-roll, Greed non-upgrades, Greed Bind on Equip,
-  Chat messages. All on by default, saved account-wide
+  Chat messages. All on by default, saved per character
 - `/flroll` toggles, `/flroll on` and `/flroll off` are explicit,
   `/flroll options` opens the settings panel
 - Default on below 60

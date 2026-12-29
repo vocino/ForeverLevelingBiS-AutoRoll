@@ -240,7 +240,7 @@ SlashCmdList["FOREVERLEVELINGBISAUTOROLL"] = function(msg)
 end
 
 -- Addon Options panel (Settings). Proxy settings read/write the
--- account-wide table so /flroll and the panel never drift apart.
+-- per-character table so /flroll and the panel never drift apart.
 local function registerOptions()
 	if not Settings or not Settings.RegisterVerticalLayoutCategory then
 		return

@@ -9,7 +9,7 @@ ForeverLevelingBiS API; it does not ship with that addon.
 
 - `ForeverLevelingBiS-AutoRoll/ForeverLevelingBiS-AutoRoll.toc`
   — addon manifest: title,
-  `SavedVariables: ForeverLevelingBiSAutoRollDB` (account-wide),
+  `SavedVariablesPerCharacter: ForeverLevelingBiSAutoRollDB`,
   `OptionalDeps: ForeverLevelingBiS`, addon-compartment functions.
   Bump `## Version` here on release.
 - `ForeverLevelingBiS-AutoRoll/ForeverLevelingBiS-AutoRoll.lua`
@@ -34,7 +34,7 @@ ForeverLevelingBiS API; it does not ship with that addon.
 - Non-gear, unscored items, or missing/outdated
   `ForeverLevelingBiS_API` (needs `version >= 4` and `GetGain`):
   untouched, no roll, no error.
-- Options (Settings panel, all default on, saved account-wide):
+- Options (Settings panel, all default on, saved per character):
   Enable auto-roll, Greed non-upgrades, Greed Bind on Equip,
   Chat messages. `/flroll` toggles (also `/flroll on|off`,
   `/flroll options` opens the panel, and the addon compartment
