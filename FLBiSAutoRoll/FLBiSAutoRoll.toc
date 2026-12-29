@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Forever Leveling BiS Auto Roll
+## Notes: Auto-rolls Need on Forever Leveling BiS upgrades while leveling, Greed otherwise. Inert at 60. (/flroll)
+## Author: vocino
+## Version: 0.1.0
+## Category: Quests & Leveling
+## IconTexture: Interface\Icons\INV_Misc_Dice_02
+## SavedVariablesPerCharacter: FLBiSAutoRollDB
+## OptionalDeps: ForeverLevelingBiS
+## AddonCompartmentFunc: FLBiSAutoRoll_CompartmentClick
+## AddonCompartmentFuncOnEnter: FLBiSAutoRoll_CompartmentEnter
+## AddonCompartmentFuncOnLeave: FLBiSAutoRoll_CompartmentLeave
+## X-Website: https://github.com/vocino/flbis-autoroll
+## X-License: MIT
+
+FLBiSAutoRoll.lua
