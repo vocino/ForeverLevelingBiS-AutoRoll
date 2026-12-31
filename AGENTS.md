@@ -27,13 +27,14 @@ ForeverLevelingBiS API; it does not ship with that addon.
 
 - Below level 60 only; inert at 60 (baked in, no setting).
 - Upgrade for main spec (gain >= ForeverLevelingBiS `UPGRADE_GAIN`,
-  default 0.05): Need. Scored non-upgrade gear: Greed unless
-  *Greed non-upgrades* is off, then untouched.
+  default 0.05): Need. Anything else rollable that is not an
+  upgrade — scored non-upgrades, unscored or unwearable gear,
+  non-gear: Greed unless *Greed non-upgrades* is off, then
+  untouched.
 - BoE/BoU: Greed at most, never auto-Need; untouched when
   *Greed Bind on Equip* is off.
-- Non-gear, unscored items, or missing/outdated
-  `ForeverLevelingBiS_API` (needs `version >= 4` and `GetGain`):
-  untouched, no roll, no error.
+- Missing/outdated `ForeverLevelingBiS_API` (needs
+  `version >= 4` and `GetGain`): untouched, no roll, no error.
 - Options (Settings panel, all default on, saved per character):
   Enable auto-roll, Greed non-upgrades, Greed Bind on Equip,
   Chat messages. `/flroll` toggles (also `/flroll on|off`,

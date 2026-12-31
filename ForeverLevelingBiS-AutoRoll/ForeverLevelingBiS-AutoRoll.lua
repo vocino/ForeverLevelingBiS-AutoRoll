@@ -40,12 +40,12 @@ function ns.decide(state)
 	if state.level >= MAX_LEVEL then
 		return nil
 	end
-	if state.gain == nil then
-		return nil
-	end
 	local greedNonUpgrades = state.greedNonUpgrades ~= false
 	local boeGreed = state.boeGreed ~= false
-	local upgrade = state.gain >= state.upgradeGain
+	-- A nil gain (unscored, unwearable, or non-gear) is not an
+	-- upgrade, but it is still Greed-eligible: it is stuff you do
+	-- not need, and leaving it unrolled lets the window expire.
+	local upgrade = state.gain ~= nil and state.gain >= (state.upgradeGain or 0.05)
 	if upgrade and not state.boe and state.canNeed then
 		return ROLL_NEED
 	end
@@ -149,7 +149,7 @@ local function onLootRoll(rollID)
 		level = UnitLevel("player"),
 		gain = gain,
 		upgradeGain = flb.UPGRADE_GAIN or 0.05,
-		boe = gain ~= nil and isBoE(link, rollID) or false,
+		boe = isBoE(link, rollID),
 		canNeed = canNeed and true or false,
 		canGreed = canGreed and true or false,
 		greedNonUpgrades = db.greedNonUpgrades,
